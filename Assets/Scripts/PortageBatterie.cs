@@ -10,7 +10,7 @@ public class PortageBatterie : MonoBehaviour
 
     public void EssayerRamasser(Batterie batterie)
     {
-        if (PorteBatterie)
+        if (!isActiveAndEnabled || PorteBatterie)
             return;
 
         batterie.Attacher(supportBatterie);

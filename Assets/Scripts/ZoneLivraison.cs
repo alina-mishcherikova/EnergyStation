@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider))]
@@ -5,6 +6,8 @@ public class ZoneLivraison : MonoBehaviour
 {
     [SerializeField] private Renderer voyant;
     [SerializeField] private Material materiauActif;
+
+    public event Action<int> BatterieLivree;
 
     public int NombreBatteriesLivrees { get; private set; }
 
@@ -18,6 +21,11 @@ public class ZoneLivraison : MonoBehaviour
         }
 
         NombreBatteriesLivrees++;
+        BatterieLivree?.Invoke(NombreBatteriesLivrees);
+    }
+
+    public void RestaurerEnergie()
+    {
         voyant.sharedMaterial = materiauActif;
     }
 }

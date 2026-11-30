@@ -1,0 +1,90 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public class GestionPartie : MonoBehaviour
+{
+    private const int Objectif = 3;
+    private const float Duree = 90f;
+
+    [SerializeField] private ZoneLivraison zoneLivraison;
+    [SerializeField] private DeplacementRobot deplacement;
+    [SerializeField] private PortageBatterie portage;
+    [SerializeField] private Text texteTemps;
+    [SerializeField] private Text texteLivraisons;
+    [SerializeField] private Text texteResultat;
+
+    private float tempsRestant = Duree;
+    private bool partieTerminee;
+    private int secondesAffichees = -1;
+
+    private void OnEnable()
+    {
+        zoneLivraison.BatterieLivree += ActualiserLivraisons;
+    }
+
+    private void OnDisable()
+    {
+        zoneLivraison.BatterieLivree -= ActualiserLivraisons;
+    }
+
+    private void Start()
+    {
+        ActualiserTemps();
+        ActualiserLivraisons(zoneLivraison.NombreBatteriesLivrees);
+    }
+
+    private void Update()
+    {
+        if (partieTerminee)
+        {
+            if (Input.GetKeyDown(KeyCode.R))
+                Recommencer();
+            return;
+        }
+
+        tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
+        ActualiserTemps();
+        if (tempsRestant <= 0f)
+            Terminer(false);
+    }
+
+    private void ActualiserTemps()
+    {
+        int secondes = Mathf.CeilToInt(tempsRestant);
+        if (secondes == secondesAffichees)
+            return;
+
+        secondesAffichees = secondes;
+        texteTemps.text = $"Temps  {secondes / 60:00}:{secondes % 60:00}";
+    }
+
+    private void ActualiserLivraisons(int nombre)
+    {
+        texteLivraisons.text = $"Batteries  {nombre} / {Objectif}";
+        if (nombre >= Objectif)
+            Terminer(true);
+    }
+
+    private void Terminer(bool victoire)
+    {
+        partieTerminee = true;
+        zoneLivraison.GetComponent<BoxCollider>().enabled = false;
+        portage.enabled = false;
+        deplacement.enabled = false;
+        deplacement.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+
+        if (victoire)
+            zoneLivraison.RestaurerEnergie();
+
+        texteResultat.text = victoire
+            ? "Énergie rétablie\nR pour recommencer"
+            : "Temps écoulé\nR pour recommencer";
+        texteResultat.transform.parent.gameObject.SetActive(true);
+    }
+
+    private void Recommencer()
+    {
+        SceneManager.LoadScene(gameObject.scene.buildIndex);
+    }
+}
