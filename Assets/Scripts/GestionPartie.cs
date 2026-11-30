@@ -14,10 +14,12 @@ public class GestionPartie : MonoBehaviour
     [SerializeField] private Text texteTemps;
     [SerializeField] private Text texteLivraisons;
     [SerializeField] private Text texteResultat;
+    [SerializeField] private Text texteConsigne;
 
     private float tempsRestant = Duree;
     private bool partieTerminee;
     private int secondesAffichees = -1;
+    private bool portageAffiche;
 
     private void OnEnable()
     {
@@ -33,6 +35,7 @@ public class GestionPartie : MonoBehaviour
     {
         ActualiserTemps();
         ActualiserLivraisons(0);
+        ActualiserConsigne();
         apparitionBatteries.FaireApparaitre(0);
     }
 
@@ -47,6 +50,9 @@ public class GestionPartie : MonoBehaviour
 
         tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
         ActualiserTemps();
+        if (portageAffiche != portage.PorteBatterie)
+            ActualiserConsigne();
+
         if (tempsRestant <= 0f)
             Terminer(false);
     }
@@ -59,6 +65,15 @@ public class GestionPartie : MonoBehaviour
 
         secondesAffichees = secondes;
         texteTemps.text = $"Temps  {secondes / 60:00}:{secondes % 60:00}";
+        texteTemps.color = secondes <= 10 ? new Color32(233, 92, 101, 255) : Color.white;
+    }
+
+    private void ActualiserConsigne()
+    {
+        portageAffiche = portage.PorteBatterie;
+        texteConsigne.text = portageAffiche
+            ? "Retournez au générateur"
+            : "Trouvez la batterie";
     }
 
     private void ActualiserLivraisons(int nombre)
@@ -78,6 +93,7 @@ public class GestionPartie : MonoBehaviour
     private void Terminer(bool victoire)
     {
         partieTerminee = true;
+        texteConsigne.transform.parent.gameObject.SetActive(false);
         zoneLivraison.GetComponent<BoxCollider>().enabled = false;
         portage.enabled = false;
         deplacement.enabled = false;
