@@ -7,6 +7,7 @@ public class GestionPartie : MonoBehaviour
     private const int Objectif = 3;
     private const float Duree = 90f;
 
+    [SerializeField] private ApparitionBatteries apparitionBatteries;
     [SerializeField] private ZoneLivraison zoneLivraison;
     [SerializeField] private DeplacementRobot deplacement;
     [SerializeField] private PortageBatterie portage;
@@ -20,18 +21,19 @@ public class GestionPartie : MonoBehaviour
 
     private void OnEnable()
     {
-        zoneLivraison.BatterieLivree += ActualiserLivraisons;
+        zoneLivraison.BatterieLivree += ApresLivraison;
     }
 
     private void OnDisable()
     {
-        zoneLivraison.BatterieLivree -= ActualiserLivraisons;
+        zoneLivraison.BatterieLivree -= ApresLivraison;
     }
 
     private void Start()
     {
         ActualiserTemps();
-        ActualiserLivraisons(zoneLivraison.NombreBatteriesLivrees);
+        ActualiserLivraisons(0);
+        apparitionBatteries.FaireApparaitre(0);
     }
 
     private void Update()
@@ -62,8 +64,15 @@ public class GestionPartie : MonoBehaviour
     private void ActualiserLivraisons(int nombre)
     {
         texteLivraisons.text = $"Batteries  {nombre} / {Objectif}";
+    }
+
+    private void ApresLivraison(int nombre)
+    {
+        ActualiserLivraisons(nombre);
         if (nombre >= Objectif)
             Terminer(true);
+        else
+            apparitionBatteries.FaireApparaitre(nombre);
     }
 
     private void Terminer(bool victoire)
