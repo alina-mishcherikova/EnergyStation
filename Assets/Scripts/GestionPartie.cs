@@ -16,6 +16,13 @@ public class GestionPartie : MonoBehaviour
     [SerializeField] private Text texteResultat;
     [SerializeField] private Text texteConsigne;
 
+    [Header("Sons")]
+    [SerializeField] private AudioSource sourceAudio;
+    [SerializeField] private AudioClip sonRamassage;
+    [SerializeField] private AudioClip sonLivraison;
+    [SerializeField] private AudioClip sonVictoire;
+    [SerializeField] private AudioClip sonDefaite;
+
     private float tempsRestant = Duree;
     private bool partieTerminee;
     private int secondesAffichees = -1;
@@ -51,7 +58,11 @@ public class GestionPartie : MonoBehaviour
         tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
         ActualiserTemps();
         if (portageAffiche != portage.PorteBatterie)
+        {
             ActualiserConsigne();
+            if (portageAffiche)
+                sourceAudio.PlayOneShot(sonRamassage);
+        }
 
         if (tempsRestant <= 0f)
             Terminer(false);
@@ -87,12 +98,16 @@ public class GestionPartie : MonoBehaviour
         if (nombre >= Objectif)
             Terminer(true);
         else
+        {
+            sourceAudio.PlayOneShot(sonLivraison);
             apparitionBatteries.FaireApparaitre(nombre);
+        }
     }
 
     private void Terminer(bool victoire)
     {
         partieTerminee = true;
+        sourceAudio.PlayOneShot(victoire ? sonVictoire : sonDefaite);
         texteConsigne.transform.parent.gameObject.SetActive(false);
         zoneLivraison.GetComponent<BoxCollider>().enabled = false;
         portage.enabled = false;
