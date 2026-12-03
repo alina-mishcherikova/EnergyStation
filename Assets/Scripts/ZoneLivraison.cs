@@ -7,9 +7,22 @@ public class ZoneLivraison : MonoBehaviour
     [SerializeField] private Renderer voyant;
     [SerializeField] private Material materiauActif;
 
+    private Material materiauRepos;
+
     public event Action<int> BatterieLivree;
 
     public int NombreBatteriesLivrees { get; private set; }
+
+    private void Awake()
+    {
+        materiauRepos = voyant.sharedMaterial;
+    }
+
+    public void ReinitialiserNiveau()
+    {
+        NombreBatteriesLivrees = 0;
+        voyant.sharedMaterial = materiauRepos;
+    }
 
     public int RetirerBatterieLivree()
     {

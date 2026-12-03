@@ -4,8 +4,9 @@ using UnityEngine.UI;
 
 public class GestionPartie : MonoBehaviour
 {
-    private const int Objectif = 5;
+    private const int BatteriesParNiveau = 5;
     private const float Duree = 90f;
+    private const float PenaliteBatterieRouge = 20f;
 
     [SerializeField] private ApparitionBatteries apparitionBatteries;
     [SerializeField] private ZoneLivraison zoneLivraison;
@@ -25,9 +26,14 @@ public class GestionPartie : MonoBehaviour
     [SerializeField] private AudioClip sonDefaite;
 
     private float tempsRestant = Duree;
+    private int niveau = 1;
+    private int objectif = BatteriesParNiveau;
+    private int totalLivrees;
+    private bool nouveauNiveau;
     private bool partieTerminee;
     private int secondesAffichees = -1;
     private bool portageAffiche;
+    private float tempsMessageNiveau;
 
     private void OnEnable()
     {
@@ -68,6 +74,13 @@ public class GestionPartie : MonoBehaviour
             return;
         }
 
+        if (tempsMessageNiveau > 0f)
+        {
+            tempsMessageNiveau -= Time.deltaTime;
+            if (tempsMessageNiveau <= 0f)
+                texteResultat.transform.parent.gameObject.SetActive(false);
+        }
+
         tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
         ActualiserTemps();
         if (portageAffiche != portage.PorteBatterie)
@@ -78,7 +91,7 @@ public class GestionPartie : MonoBehaviour
         }
 
         if (tempsRestant <= 0f)
-            Terminer(false);
+            Terminer();
     }
 
     private void ActualiserTemps()
@@ -95,54 +108,86 @@ public class GestionPartie : MonoBehaviour
     private void ActualiserConsigne()
     {
         portageAffiche = portage.PorteBatterie;
-        texteConsigne.text = portageAffiche
-            ? "Retournez au générateur"
-            : "Trouvez la batterie";
+        if (portageAffiche)
+        {
+            nouveauNiveau = false;
+            texteConsigne.text = "Retournez au générateur";
+        }
+        else if (nouveauNiveau)
+        {
+            texteConsigne.text = $"Niveau {niveau} : livrez {objectif} batteries";
+        }
+        else
+        {
+            texteConsigne.text = "Trouvez la batterie";
+        }
     }
 
     private void ActualiserLivraisons(int nombre)
     {
-        texteLivraisons.text = $"Batteries  {nombre} / {Objectif}";
+        texteLivraisons.text = $"Niveau {niveau}  {nombre} / {objectif}";
         if (barreProgression != null)
-            barreProgression.fillAmount = (float)nombre / Objectif;
+            barreProgression.fillAmount = (float)nombre / objectif;
     }
 
     private void ApresLivraison(int nombre)
     {
+        totalLivrees++;
         ActualiserLivraisons(nombre);
-        if (nombre >= Objectif)
-            Terminer(true);
+        if (nombre >= objectif)
+            CommencerNiveauSuivant();
         else
         {
             sourceAudio.PlayOneShot(sonLivraison);
-            apparitionBatteries.FaireApparaitre(nombre);
+            apparitionBatteries.FaireApparaitre(totalLivrees);
         }
+    }
+
+    private void CommencerNiveauSuivant()
+    {
+        sourceAudio.PlayOneShot(sonVictoire);
+        niveau++;
+        objectif += BatteriesParNiveau;
+        nouveauNiveau = true;
+        tempsRestant = Duree;
+        secondesAffichees = -1;
+        zoneLivraison.ReinitialiserNiveau();
+        ActualiserTemps();
+        ActualiserLivraisons(0);
+        ActualiserConsigne();
+        texteResultat.text = $"NIVEAU {niveau}\nObjectif : {objectif} batteries";
+        texteResultat.transform.parent.gameObject.SetActive(true);
+        tempsMessageNiveau = 3f;
+        apparitionBatteries.DefinirProgression(totalLivrees);
+        apparitionBatteries.FaireApparaitre(totalLivrees);
     }
 
     private void ApresBatterieRouge()
     {
         int nombre = zoneLivraison.RetirerBatterieLivree();
+        tempsRestant = Mathf.Max(0f, tempsRestant - PenaliteBatterieRouge);
+        secondesAffichees = -1;
+        ActualiserTemps();
         ActualiserLivraisons(nombre);
-        apparitionBatteries.DefinirProgression(nombre);
+        apparitionBatteries.DefinirProgression(totalLivrees);
+
+        if (tempsRestant <= 0f)
+            Terminer();
     }
 
-    private void Terminer(bool victoire)
+    private void Terminer()
     {
         partieTerminee = true;
+        tempsMessageNiveau = 0f;
         apparitionBatteries.Arreter();
-        sourceAudio.PlayOneShot(victoire ? sonVictoire : sonDefaite);
+        sourceAudio.PlayOneShot(sonDefaite);
         texteConsigne.transform.parent.gameObject.SetActive(false);
         zoneLivraison.GetComponent<BoxCollider>().enabled = false;
         portage.enabled = false;
         deplacement.enabled = false;
         deplacement.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
 
-        if (victoire)
-            zoneLivraison.RestaurerEnergie();
-
-        texteResultat.text = victoire
-            ? "Énergie rétablie\nR pour recommencer"
-            : "Temps écoulé\nR pour recommencer";
+        texteResultat.text = $"Temps écoulé\nNiveau {niveau}\nR pour recommencer";
         texteResultat.transform.parent.gameObject.SetActive(true);
     }
 

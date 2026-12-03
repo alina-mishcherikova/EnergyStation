@@ -16,7 +16,9 @@ public class ApparitionBatteries : MonoBehaviour
     private Vector3 positionExpiree;
     private int dernierIndex;
     private float tempsAvantBatterieRouge = 5f;
+    private float intervalleChangementBleue = 7f;
     private bool apparitionsArretees;
+    private Batterie batterieBleueActive;
 
     private void Awake()
     {
@@ -72,8 +74,10 @@ public class ApparitionBatteries : MonoBehaviour
         prochainePositionOpposee = false;
         dernierePosition = position;
         aPositionPrecedente = true;
-        Batterie batterie = Instantiate(prefabBatterie, position, Quaternion.identity, transform);
-        batterie.Expiree += ApresExpiration;
+        batterieBleueActive = Instantiate(prefabBatterie, position, Quaternion.identity, transform);
+        batterieBleueActive.Expiree += ApresExpiration;
+        batterieBleueActive.Ramassee += ApresRamassageBleu;
+        batterieBleueActive.ConfigurerMouvement(intervalleChangementBleue, zoneMin, zoneMax);
 
         // Make a red battery visible from the first wave, then keep spawning them on their own timer.
         CreerBatterieRouge();
@@ -97,9 +101,18 @@ public class ApparitionBatteries : MonoBehaviour
     private void ApresExpiration(Batterie batterie)
     {
         batterie.Expiree -= ApresExpiration;
+        batterie.Ramassee -= ApresRamassageBleu;
+        if (batterieBleueActive == batterie)
+            batterieBleueActive = null;
         positionExpiree = batterie.transform.position;
         prochainePositionOpposee = true;
         FaireApparaitre(dernierIndex);
+    }
+
+    private void ApresRamassageBleu(Batterie batterie)
+    {
+        intervalleChangementBleue = Mathf.Max(0.3f, intervalleChangementBleue - 0.2f);
+        batterie.ConfigurerMouvement(intervalleChangementBleue, zoneMin, zoneMax);
     }
 
     private Vector3 TrouverPositionAleatoire(bool positionOpposee)
