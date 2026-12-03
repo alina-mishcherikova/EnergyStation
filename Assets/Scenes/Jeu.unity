@@ -923,6 +923,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ApparitionBatteries
   prefabBatterie: {fileID: 7299447374655784294, guid: 8e44f42001ab04848911541fd9bd2ae0, type: 3}
+  prefabBatterieRouge: {fileID: 7299447374655784294, guid: 7c85c8ea5e75477ba9f5cd086522850b, type: 3}
   pointsApparition:
   - {fileID: 1241294888}
   - {fileID: 566885523}

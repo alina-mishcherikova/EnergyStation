@@ -4,9 +4,11 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public class Batterie : MonoBehaviour
 {
+    [SerializeField] private bool estRouge;
     private const float DureeVie = 10f;
 
     public event Action<Batterie> Expiree;
+    public bool EstRouge => estRouge;
 
     private void Start()
     {

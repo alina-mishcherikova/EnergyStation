@@ -32,11 +32,13 @@ public class GestionPartie : MonoBehaviour
     private void OnEnable()
     {
         zoneLivraison.BatterieLivree += ApresLivraison;
+        portage.BatterieRougeRamassee += ApresBatterieRouge;
     }
 
     private void OnDisable()
     {
         zoneLivraison.BatterieLivree -= ApresLivraison;
+        portage.BatterieRougeRamassee -= ApresBatterieRouge;
     }
 
     private void Awake()
@@ -117,9 +119,17 @@ public class GestionPartie : MonoBehaviour
         }
     }
 
+    private void ApresBatterieRouge()
+    {
+        int nombre = zoneLivraison.RetirerBatterieLivree();
+        ActualiserLivraisons(nombre);
+        apparitionBatteries.DefinirProgression(nombre);
+    }
+
     private void Terminer(bool victoire)
     {
         partieTerminee = true;
+        apparitionBatteries.Arreter();
         sourceAudio.PlayOneShot(victoire ? sonVictoire : sonDefaite);
         texteConsigne.transform.parent.gameObject.SetActive(false);
         zoneLivraison.GetComponent<BoxCollider>().enabled = false;

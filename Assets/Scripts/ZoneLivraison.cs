@@ -11,6 +11,12 @@ public class ZoneLivraison : MonoBehaviour
 
     public int NombreBatteriesLivrees { get; private set; }
 
+    public int RetirerBatterieLivree()
+    {
+        NombreBatteriesLivrees = Mathf.Max(0, NombreBatteriesLivrees - 1);
+        return NombreBatteriesLivrees;
+    }
+
     private void OnTriggerEnter(Collider autre)
     {
         if (autre.attachedRigidbody == null ||

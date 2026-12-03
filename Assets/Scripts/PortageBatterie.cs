@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class PortageBatterie : MonoBehaviour
 {
@@ -6,11 +7,23 @@ public class PortageBatterie : MonoBehaviour
 
     private Batterie batteriePortee;
 
+    public event Action BatterieRougeRamassee;
+
     public bool PorteBatterie => batteriePortee != null;
 
     public void EssayerRamasser(Batterie batterie)
     {
-        if (!isActiveAndEnabled || PorteBatterie)
+        if (!isActiveAndEnabled)
+            return;
+
+        if (batterie.EstRouge)
+        {
+            Destroy(batterie.gameObject);
+            BatterieRougeRamassee?.Invoke();
+            return;
+        }
+
+        if (PorteBatterie)
             return;
 
         batterie.Attacher(supportBatterie);
