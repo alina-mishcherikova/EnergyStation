@@ -26,4 +26,10 @@ public class PortageBatterie : MonoBehaviour
         batteriePortee = null;
         return true;
     }
+
+    public void OublierBatterie(Batterie batterie)
+    {
+        if (batteriePortee == batterie)
+            batteriePortee = null;
+    }
 }

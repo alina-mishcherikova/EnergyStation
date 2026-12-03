@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class GestionPartie : MonoBehaviour
 {
-    private const int Objectif = 3;
+    private const int Objectif = 5;
     private const float Duree = 90f;
 
     [SerializeField] private ApparitionBatteries apparitionBatteries;
@@ -13,6 +13,7 @@ public class GestionPartie : MonoBehaviour
     [SerializeField] private PortageBatterie portage;
     [SerializeField] private Text texteTemps;
     [SerializeField] private Text texteLivraisons;
+    [SerializeField] private Image barreProgression;
     [SerializeField] private Text texteResultat;
     [SerializeField] private Text texteConsigne;
 
@@ -36,6 +37,16 @@ public class GestionPartie : MonoBehaviour
     private void OnDisable()
     {
         zoneLivraison.BatterieLivree -= ApresLivraison;
+    }
+
+    private void Awake()
+    {
+        if (barreProgression == null)
+        {
+            GameObject objetBarre = GameObject.Find("BarreProgressionRemplissage");
+            if (objetBarre != null)
+                barreProgression = objetBarre.GetComponent<Image>();
+        }
     }
 
     private void Start()
@@ -90,6 +101,8 @@ public class GestionPartie : MonoBehaviour
     private void ActualiserLivraisons(int nombre)
     {
         texteLivraisons.text = $"Batteries  {nombre} / {Objectif}";
+        if (barreProgression != null)
+            barreProgression.fillAmount = (float)nombre / Objectif;
     }
 
     private void ApresLivraison(int nombre)

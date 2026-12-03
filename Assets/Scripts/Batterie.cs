@@ -1,8 +1,18 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider))]
 public class Batterie : MonoBehaviour
 {
+    private const float DureeVie = 10f;
+
+    public event Action<Batterie> Expiree;
+
+    private void Start()
+    {
+        Invoke(nameof(Expirer), DureeVie);
+    }
+
     private void OnTriggerEnter(Collider autre)
     {
         if (autre.attachedRigidbody != null &&
@@ -14,9 +24,19 @@ public class Batterie : MonoBehaviour
 
     public void Attacher(Transform support)
     {
+        CancelInvoke(nameof(Expirer));
         GetComponent<BoxCollider>().enabled = false;
         transform.SetParent(support, false);
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
+    }
+
+    private void Expirer()
+    {
+        Expiree?.Invoke(this);
+        PortageBatterie portage = GetComponentInParent<PortageBatterie>();
+        if (portage != null)
+            portage.OublierBatterie(this);
+        Destroy(gameObject);
     }
 }
