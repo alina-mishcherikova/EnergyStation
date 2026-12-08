@@ -1,16 +1,39 @@
 # Energy Station
 
-Ouvrez la scène `Assets/Scenes/Jeu.unity`, puis lancez **Play**.
-Le générateur est à l'arrêt. Rapportez cinq batteries par niveau en 90 secondes.
-Touchez une batterie pour la ramasser. Le robot n'en porte qu'une à la fois.
-Chaque batterie disparaît au bout de 10 secondes si elle n'est pas livrée.
-Des batteries rouges apparaissent aussi : les ramasser retire une batterie de la jauge.
-Les batteries bleues changent de place ; elles le font plus souvent après chaque ramassage bleu.
-Après chaque livraison, le délai avant la prochaine batterie diminue.
-Si une batterie expire, la suivante apparaît à l'opposé de l'arène.
-Approchez-vous de la station centrale pour livrer la batterie, sans viser le radiateur.
-Utilisez les **flèches** ou **ZQSD** pour vous déplacer et **Espace** pour sauter.
-Après chaque niveau, l'objectif augmente de cinq batteries et le temps repart à 90 secondes.
-La barre en haut de l'écran indique la progression.
-Si le temps atteint zéro avant l'objectif du niveau, la partie est perdue.
-Appuyez sur **R** après la défaite pour recommencer.
+Un jeu d'arcade en 3D réalisé avec Unity. Incarnez un robot chargé de remettre en marche une station d'énergie : récupérez les batteries bleues dans l'arène et rapportez-les au générateur avant la fin du temps.
+
+## Lancer le jeu
+
+1. Ouvrez le dossier `EnergyStation` dans Unity Hub avec **Unity 6000.6.8f1**.
+2. Ouvrez la scène `Assets/Jeu.unity`.
+3. Cliquez sur **Play**.
+
+La scène `Assets/Jeu.unity` est également configurée comme scène de démarrage pour une compilation.
+
+## Commandes
+
+| Action | Commande |
+| --- | --- |
+| Se déplacer | Flèches directionnelles ou ZQSD |
+| Sauter | Espace |
+| Recommencer après une défaite | R |
+
+## Règles
+
+- Le robot ne peut porter qu'une batterie bleue à la fois. Touchez-en une pour la ramasser, puis entrez dans la zone du générateur pour la livrer.
+- Le premier niveau demande **5 batteries**. Chaque nouveau niveau en demande 5 de plus et remet le chronomètre à **90 secondes**.
+- Les batteries bleues changent de position au fil du temps. Leur durée de vie est de **10 secondes** ; si l'une disparaît, la suivante apparaît de l'autre côté de l'arène.
+- Les batteries rouges sont un piège : les ramasser retire une batterie déjà livrée (si possible) et enlève **20 secondes**.
+- Le délai entre les apparitions de batteries bleues diminue à mesure que la partie avance.
+- Si le chronomètre atteint zéro, la partie est perdue. Appuyez sur **R** pour recommencer.
+
+La progression du niveau et le temps restant sont affichés à l'écran.
+
+## Contenu du projet
+
+- `Assets/Jeu.unity` : scène jouable.
+- `Assets/Scripts/` : déplacement du robot, gestion des batteries, livraisons et progression.
+- `Assets/Prefabs/` et `Assets/Resources/` : prefabs des batteries.
+- `Assets/Audio/` : effets sonores de ramassage, livraison, victoire et défaite.
+
+Le projet utilise l'Universal Render Pipeline (URP) et le système d'interface Unity UI.
