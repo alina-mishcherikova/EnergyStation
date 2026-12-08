@@ -2325,6 +2325,7 @@ MonoBehaviour:
   sonLivraison: {fileID: 8300000, guid: abdac5b2e5ee340dba08a580238bab81, type: 3}
   sonVictoire: {fileID: 8300000, guid: 9526eab60411d48a4b4c7a3840b4f522, type: 3}
   sonDefaite: {fileID: 8300000, guid: 28bc4870dc5f34cedba9a3065c685190, type: 3}
+  sonBatterieRouge: {fileID: 8300000, guid: 28bc4870dc5f34cedba9a3065c685190, type: 3}
 --- !u!82 &1306123178
 AudioSource:
   m_ObjectHideFlags: 0
@@ -3487,11 +3488,11 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 0}
-  m_Type: 3
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 0
-  m_FillAmount: 0
+  m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0

@@ -24,6 +24,7 @@ public class GestionPartie : MonoBehaviour
     [SerializeField] private AudioClip sonLivraison;
     [SerializeField] private AudioClip sonVictoire;
     [SerializeField] private AudioClip sonDefaite;
+    [SerializeField] private AudioClip sonBatterieRouge;
 
     private float tempsRestant = Duree;
     private int niveau = 1;
@@ -34,6 +35,9 @@ public class GestionPartie : MonoBehaviour
     private int secondesAffichees = -1;
     private bool portageAffiche;
     private float tempsMessageNiveau;
+    private RectTransform barreProgressionRect;
+    private Vector2 tailleProgressionInitiale;
+    private float ancreMaxProgressionInitiale;
 
     private void OnEnable()
     {
@@ -54,6 +58,15 @@ public class GestionPartie : MonoBehaviour
             GameObject objetBarre = GameObject.Find("BarreProgressionRemplissage");
             if (objetBarre != null)
                 barreProgression = objetBarre.GetComponent<Image>();
+        }
+
+        if (barreProgression != null)
+        {
+            // Le remplissage par ancres fonctionne même avec une Image sans sprite.
+            barreProgression.type = Image.Type.Simple;
+            barreProgressionRect = barreProgression.rectTransform;
+            tailleProgressionInitiale = barreProgressionRect.sizeDelta;
+            ancreMaxProgressionInitiale = barreProgressionRect.anchorMax.x;
         }
     }
 
@@ -83,6 +96,7 @@ public class GestionPartie : MonoBehaviour
 
         tempsRestant = Mathf.Max(0f, tempsRestant - Time.deltaTime);
         ActualiserTemps();
+        ActualiserBarreProgression(zoneLivraison.NombreBatteriesLivrees);
         if (portageAffiche != portage.PorteBatterie)
         {
             ActualiserConsigne();
@@ -126,8 +140,22 @@ public class GestionPartie : MonoBehaviour
     private void ActualiserLivraisons(int nombre)
     {
         texteLivraisons.text = $"Niveau {niveau}  {nombre} / {objectif}";
+        ActualiserBarreProgression(nombre);
+    }
+
+    private void ActualiserBarreProgression(int nombre)
+    {
         if (barreProgression != null)
-            barreProgression.fillAmount = (float)nombre / objectif;
+        {
+            float progression = Mathf.Clamp01((float)nombre / Mathf.Max(1, objectif));
+            Vector2 ancreMax = barreProgressionRect.anchorMax;
+            ancreMax.x = ancreMaxProgressionInitiale * progression;
+            barreProgressionRect.anchorMax = ancreMax;
+
+            Vector2 taille = tailleProgressionInitiale;
+            taille.x *= progression;
+            barreProgressionRect.sizeDelta = taille;
+        }
     }
 
     private void ApresLivraison(int nombre)
@@ -164,6 +192,9 @@ public class GestionPartie : MonoBehaviour
 
     private void ApresBatterieRouge()
     {
+        if (sonBatterieRouge != null)
+            sourceAudio.PlayOneShot(sonBatterieRouge);
+
         int nombre = zoneLivraison.RetirerBatterieLivree();
         tempsRestant = Mathf.Max(0f, tempsRestant - PenaliteBatterieRouge);
         secondesAffichees = -1;
